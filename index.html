@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Archival Index · Barcelona 18</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="page-bg"></div>
+
+  <div class="layout">
+
+    <!-- Main content: header + game + instructions -->
+    <div class="main">
+
+      <header>
+        <div class="title-block">
+          <h1>ARCHIVAL INDEX</h1>
+          <span class="subtitle">· Barcelona 2017–18</span>
+        </div>
+        <div class="score-block">
+          <div class="score-label">SCORE</div>
+          <div class="score-value" id="score">0</div>
+          <button class="btn-new" id="newGame">NEW GAME</button>
+        </div>
+      </header>
+
+      <div class="game-wrap">
+        <div class="game-board" id="gameBoard"></div>
+      </div>
+
+      <div class="instructions">
+        <span>↑↓←→ or WASD to play</span>
+        <span class="dot">·</span>
+        <span>Click photos → unlock tile skins</span>
+      </div>
+
+    </div>
+
+    <!-- Right contact sheet strip -->
+    <aside class="strip" id="photoStrip"></aside>
+
+  </div>
+
+  <!-- Photo journal modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-num" id="modalNum"></span>
+        <span class="modal-title" id="modalTitle"></span>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-image-wrap">
+        <img class="modal-image" id="modalImage" src="" alt="">
+      </div>
+      <p class="modal-text" id="modalText"></p>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Win / Lose iMessage overlay -->
+  <div class="end-overlay" id="endOverlay">
+    <div class="imessage-card">
+      <div class="imessage-header">
+        <div class="imessage-avatar"></div>
+        <div class="imessage-name">Barcelona 18</div>
+        <div class="imessage-time" id="imessageTime"></div>
+      </div>
+      <div class="imessage-body" id="imessageBody"></div>
+      <button class="imessage-action" id="imessageAction"></button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,618 @@
+/* =============================================
+   Archival Index · Frutiger Aero · Barcelona 18
+   ============================================= */
+
+:root {
+  --cream:        #F0E8D8;
+  --taupe:        #C8B09A;
+  --sky:          #8BBCCE;
+  --yellow:       #D4B840;
+  --green:        #7A9E7E;
+  --dark:         #1A1810;
+  --glass:        rgba(255, 255, 255, 0.28);
+  --glass-hi:     rgba(255, 255, 255, 0.55);
+  --strip-w:      168px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  color: var(--dark);
+}
+
+/* ── Background ─────────────────────────────── */
+
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse at 25% 15%, #C4DCE9 0%, #B2CFDF 35%, #CAE0EA 65%, #DDE9F0 100%);
+}
+
+/* Subtle film-grain noise */
+.page-bg::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* ── Layout ─────────────────────────────────── */
+
+.layout {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 28px;
+  gap: 18px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* ── Header ─────────────────────────────────── */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 460px;
+}
+
+.title-block {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+h1 {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--dark);
+}
+
+.subtitle {
+  font-size: 0.7rem;
+  color: var(--taupe);
+  letter-spacing: 0.06em;
+  font-family: 'Courier New', monospace;
+}
+
+.score-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.score-label {
+  font-family: 'Courier New', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.12em;
+  color: var(--taupe);
+}
+
+.score-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--dark);
+  min-width: 52px;
+  text-align: right;
+}
+
+.btn-new {
+  font-family: 'Courier New', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  padding: 6px 12px;
+  background: var(--glass);
+  border: 1px solid var(--glass-hi);
+  border-radius: 10px;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  color: var(--dark);
+  transition: background 0.18s;
+}
+
+.btn-new:hover {
+  background: rgba(255, 255, 255, 0.46);
+}
+
+/* ── Game Board ─────────────────────────────── */
+
+.game-wrap {
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid var(--glass-hi);
+  border-radius: 18px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  padding: 12px;
+}
+
+.game-board {
+  display: grid;
+  grid-template-columns: repeat(4, 92px);
+  grid-template-rows: repeat(4, 92px);
+  gap: 8px;
+  background: rgba(139, 188, 206, 0.1);
+  border-radius: 10px;
+  padding: 8px;
+}
+
+/* ── Tiles ───────────────────────────────────── */
+
+.tile {
+  width: 92px;
+  height: 92px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.08s ease;
+  user-select: none;
+}
+
+/* Glossy top-edge shine */
+.tile::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 55%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.32) 0%, transparent 100%);
+  border-radius: 8px 8px 0 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tile-empty {
+  background: rgba(200, 176, 154, 0.14);
+  border: 1px solid rgba(200, 176, 154, 0.2);
+}
+
+.tile[data-v="2"]    { background: #EDE5D5; color: #4A3C2C; font-size: 1.5rem; }
+.tile[data-v="4"]    { background: #E0D0B8; color: #3A2C1C; font-size: 1.5rem; }
+.tile[data-v="8"]    { background: var(--sky); color: #fff; }
+.tile[data-v="16"]   { background: #6AADC0; color: #fff; }
+.tile[data-v="32"]   { background: var(--green); color: #fff; }
+.tile[data-v="64"]   { background: #5A8E6C; color: #fff; }
+.tile[data-v="128"]  { background: var(--yellow); color: #fff; font-size: 1.25rem; }
+.tile[data-v="256"]  { background: #C0A030; color: #fff; font-size: 1.15rem; }
+.tile[data-v="512"]  { background: var(--taupe); color: #fff; font-size: 1.1rem; }
+.tile[data-v="1024"] { background: #A88878; color: #fff; font-size: 0.9rem; }
+.tile[data-v="2048"] { background: linear-gradient(135deg, #D4B840 0%, #8BBCCE 100%); color: #fff; font-size: 0.88rem; }
+
+/* Image skin overlay */
+.tile-img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.tile-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.82;
+  display: block;
+}
+
+/* Number label shown on top of image tiles */
+.tile-label {
+  position: relative;
+  z-index: 2;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+  background: rgba(0, 0, 0, 0.28);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+@keyframes merge-pop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.tile-merge {
+  animation: merge-pop 0.14s ease-out;
+}
+
+/* ── Instructions ───────────────────────────── */
+
+.instructions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: rgba(26, 24, 16, 0.42);
+}
+
+.dot { opacity: 0.4; }
+
+/* ── Right Contact Sheet Strip ──────────────── */
+
+.strip {
+  width: var(--strip-w);
+  flex-shrink: 0;
+  background: #161410;
+  overflow-y: auto;
+  border-left: 1px solid rgba(240, 232, 216, 0.07);
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2a #161410;
+}
+
+.strip::-webkit-scrollbar        { width: 3px; }
+.strip::-webkit-scrollbar-track  { background: #161410; }
+.strip::-webkit-scrollbar-thumb  { background: #2e2e2e; border-radius: 2px; }
+
+.strip-header {
+  padding: 14px 12px 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.48rem;
+  color: rgba(240, 232, 216, 0.22);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(240, 232, 216, 0.05);
+}
+
+.photo-card {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(240, 232, 216, 0.05);
+  cursor: pointer;
+  transition: background 0.14s;
+}
+
+.photo-card:hover:not(.placeholder) {
+  background: rgba(240, 232, 216, 0.04);
+}
+
+.photo-card.placeholder {
+  cursor: default;
+}
+
+.card-num {
+  font-family: 'Courier New', monospace;
+  font-size: 0.5rem;
+  color: rgba(200, 176, 154, 0.55);
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-num-inner {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.block-l { color: rgba(200,176,154,0.35); }
+.block-r { color: rgba(200,176,154,0.35); }
+
+.unlocked-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  display: none;
+}
+
+.unlocked-dot.visible { display: block; }
+
+.card-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+  border-radius: 3px;
+  border: 1px solid rgba(240, 232, 216, 0.07);
+}
+
+.card-placeholder {
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(145deg, #1e1c18 0%, #252320 50%, #1a1816 100%);
+  border-radius: 3px;
+  border: 1px solid rgba(240, 232, 216, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(240, 232, 216, 0.1);
+  font-size: 1.4rem;
+}
+
+.card-caption {
+  font-family: 'Courier New', monospace;
+  font-size: 0.48rem;
+  color: rgba(240, 232, 216, 0.38);
+  margin-top: 6px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.photo-card.placeholder .card-caption {
+  color: rgba(240, 232, 216, 0.18);
+}
+
+/* ── Photo Modal ────────────────────────────── */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(22, 18, 12, 0.5);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--glass-hi);
+  border-radius: 22px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  width: min(480px, 92vw);
+  overflow: hidden;
+  transform: scale(0.94);
+  transition: transform 0.2s;
+}
+
+.modal-overlay.active .modal-card {
+  transform: scale(1);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  padding: 14px 18px 10px;
+  gap: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.modal-num {
+  font-family: 'Courier New', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--taupe);
+  flex-shrink: 0;
+}
+
+.modal-title {
+  flex: 1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--dark);
+}
+
+.modal-close {
+  background: rgba(0, 0, 0, 0.07);
+  border: none;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+  font-size: 0.68rem;
+  color: rgba(26, 24, 16, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.14s;
+  flex-shrink: 0;
+}
+
+.modal-close:hover { background: rgba(0, 0, 0, 0.14); }
+
+.modal-image-wrap {
+  width: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+}
+
+.modal-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.modal-text {
+  padding: 14px 20px 20px;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: rgba(26, 24, 16, 0.68);
+  font-style: italic;
+}
+
+/* ── Toast ──────────────────────────────────── */
+
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: calc(50% - var(--strip-w) / 2);
+  transform: translateX(-50%) translateY(16px);
+  background: var(--dark);
+  color: var(--cream);
+  font-family: 'Courier New', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.07em;
+  padding: 8px 18px;
+  border-radius: 20px;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  z-index: 200;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── iMessage Win / Lose Screen ─────────────── */
+
+.end-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(180, 210, 225, 0.65);
+  backdrop-filter: blur(18px) saturate(130%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.end-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.imessage-card {
+  background: #F5F5F7;
+  border-radius: 28px;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.2);
+  width: min(360px, 90vw);
+  overflow: hidden;
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+}
+
+.imessage-header {
+  background: #F5F5F7;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+  padding: 14px 18px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.imessage-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8BBCCE 0%, #7A9E7E 100%);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.imessage-avatar::after { content: '🪴'; }
+
+.imessage-name {
+  flex: 1;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1C1C1E;
+}
+
+.imessage-time {
+  font-size: 0.68rem;
+  color: #8E8E93;
+}
+
+.imessage-body {
+  padding: 18px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 130px;
+}
+
+.bubble {
+  max-width: 76%;
+  padding: 9px 13px;
+  border-radius: 18px;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.bubble-in {
+  background: #E5E5EA;
+  color: #1C1C1E;
+  border-bottom-left-radius: 5px;
+  align-self: flex-start;
+}
+
+.bubble-out {
+  background: #34C759;
+  color: #fff;
+  border-bottom-right-radius: 5px;
+  align-self: flex-end;
+}
+
+.bubble-blue {
+  background: #007AFF;
+  color: #fff;
+  border-bottom-right-radius: 5px;
+  align-self: flex-end;
+}
+
+.imessage-action {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 2px 16px 20px;
+  padding: 13px;
+  background: #007AFF;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+}
+
+.imessage-action:hover { opacity: 0.88; }
